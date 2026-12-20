@@ -38,8 +38,13 @@ const caps: DossierCaps = {
 function copyTree(name: string): void {
   const from = join(repoRoot, name);
   const to = join(outputDir, name);
+  // Both trees are part of the entry; a missing one is a packaging bug,
+  // and handing in a half-empty output would only fail later and quieter.
+  if (!existsSync(from)) {
+    throw new Error(`main.ts: required entry folder "${name}" is missing from the repository`);
+  }
   mkdirSync(to, { recursive: true });
-  if (existsSync(from)) cpSync(from, to, { recursive: true });
+  cpSync(from, to, { recursive: true });
 }
 
 // Fill the output first; the dossier is built from what actually landed
